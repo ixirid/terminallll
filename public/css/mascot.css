@@ -1,0 +1,29 @@
+/* Люми — робот-хранитель света. Стили контейнера (вся анимация идёт из mascot.js). */
+.lumi-host {
+  display: block;
+  line-height: 0;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.lumi-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible; /* конфетти и «z» могут вылетать за viewBox */
+  animation: lumi-enter 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.lumi-particles,
+.lumi-fx {
+  pointer-events: none;
+}
+.lumi-svg [data-hidden="1"] {
+  visibility: hidden;
+}
+@keyframes lumi-enter {
+  from { opacity: 0; transform: translateY(14px) scale(0.96); }
+  to   { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lumi-svg { animation: none; }
+}

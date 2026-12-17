@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#f6f7fd">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>Lumen Bank — киоск</title>
+  <link rel="stylesheet" href="/css/mascot.css">
+  <link rel="stylesheet" href="/css/kiosk.css">
+</head>
+<body data-stage="big">
+  <div class="bg" aria-hidden="true"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i></div>
+
+  <div class="status" id="status" aria-live="polite"><span class="dot"></span><span id="statusText">Подключение…</span></div>
+
+  <!-- персонаж: живёт поверх всех экранов -->
+  <div class="stage" id="stage" aria-hidden="true">
+    <div class="lumi" id="lumi"></div>
+    <div class="bubble" id="bubble"><span id="bubbleText"></span></div>
+  </div>
+
+  <!-- ожидание / чек в реальном времени -->
+  <section class="screen active" id="s-idle">
+    <div class="idle-body" id="idleBody">
+      <div class="idle-top">
+        <div class="brandline"><svg viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="kg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a5cff"/><stop offset="1" stop-color="#7b6bff"/></linearGradient></defs><rect width="40" height="40" rx="12" fill="url(#kg)"/><circle cx="20" cy="20" r="8" fill="none" stroke="#fff" stroke-width="3.4"/><circle cx="20" cy="20" r="2.6" fill="#fff"/></svg><b id="merchantName">Lumen Café</b></div>
+        <div class="clock num" id="clock"></div>
+      </div>
+      <div class="idle-ways" id="idleWays">
+        <div class="way"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="4"/><path d="M5 20c1-4 4-6 7-6s6 2 7 6"/></svg></i>Лицо</div>
+        <div class="way"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17c3 0 4-9 7-9 2 0 0 8 2 8s2-4 4-4 2 3 5 3"/></svg></i>Подпись</div>
+        <div class="way"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3m4 0v4h-4m0-3h-3v3"/></svg></i>QR-код</div>
+      </div>
+      <div class="rcpt hidden" id="liveReceipt">
+        <div class="rcpt-title"><span>Ваш чек</span><span class="muted" id="liveCount"></span></div>
+        <div class="rcpt-list" id="liveList"></div>
+        <div class="rcpt-total"><span>Итого</span><b class="num" id="liveTotal"></b></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- выбор способа оплаты -->
+  <section class="screen" id="s-choose">
+    <div class="choose">
+      <div class="due">
+        <span>К оплате</span>
+        <b class="num" id="chooseAmount"></b>
+      </div>
+      <div class="rcpt compact" id="chooseReceipt"><div class="rcpt-list" id="chooseList"></div></div>
+      <div class="qr-card" id="qrCard">
+        <div class="qr-head"><i class="qr-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3m4 0v4h-4m0-3h-3v3"/></svg></i><div><b>Оплата по QR</b><span id="qrCaption">Наведите камеру телефона</span></div></div>
+        <div class="qr-frame"><div class="qr-code" id="qrCode"></div>
+          <i class="qr-corner tl"></i><i class="qr-corner tr"></i><i class="qr-corner bl"></i><i class="qr-corner br"></i>
+          <div class="qr-over hidden" id="qrOver"><div class="phone-ic"><svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18h2"/></svg></div><b id="qrOverTitle"></b><span id="qrOverText"></span></div>
+        </div>
+      </div>
+      <div class="or"><span>или</span></div>
+      <div class="methods">
+        <button class="method" id="mFace" type="button"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 10v1M15 10v1M9.5 15c1.4 1.2 3.6 1.2 5 0"/></svg></i><b>По лицу</b></button>
+        <button class="method" id="mSign" type="button"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17c3 0 4-9 7-9 2 0 0 8 2 8s2-4 4-4 2 3 5 3"/><path d="M3 21h18"/></svg></i><b>По подписи</b></button>
+      </div>
+      <div class="foot"><button class="btn ghost" id="chooseCancel" type="button">Отмена</button></div>
+    </div>
+  </section>
+
+  <!-- нет доступа -->
+  <section class="screen" id="s-pair">
+    <div class="center">
+      <div class="badge-ic warn"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18h2"/></svg></div>
+      <h1 id="pairTitle">Киоск не подключён</h1>
+      <p class="muted" id="pairText">Откройте эту страницу по QR-коду из кассы (кнопка «Подключить киоск»).</p>
+    </div>
+  </section>
+
+  <!-- лицо -->
+  <section class="screen" id="s-face">
+    <header class="head">
+      <div class="who" id="faceWho"></div>
+      <h1 id="faceTitle">Посмотрите в камеру</h1>
+      <div class="amount-chip hidden" id="faceAmount"></div>
+    </header>
+    <div class="cam-wrap" id="camWrap">
+      <div class="cam"><video id="cam" playsinline muted autoplay></video><div class="cam-shade"></div></div>
+      <svg class="ring" viewBox="0 0 100 100" aria-hidden="true"><circle class="track" cx="50" cy="50" r="48"/><circle class="prog" id="ringProg" cx="50" cy="50" r="48"/></svg>
+    </div>
+    <div class="motion" id="motion" aria-hidden="true">
+      <svg viewBox="0 0 24 24" class="l" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg>
+      <svg viewBox="0 0 24 24" class="r" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>
+    </div>
+    <p class="hint" id="faceHint" role="status">Загружаем…</p>
+    <div class="steps" id="faceSteps" aria-hidden="true"></div>
+    <div class="foot">
+      <button class="btn hidden" id="faceBack" type="button">Другой способ</button>
+      <button class="btn hidden" id="faceRetry" type="button">Повторить</button>
+      <button class="btn ghost" id="faceCancel" type="button">Отмена</button>
+    </div>
+  </section>
+
+  <!-- подпись -->
+  <section class="screen" id="s-sign">
+    <header class="head">
+      <div class="who" id="signWho"></div>
+      <h1 id="signTitle">Распишитесь</h1>
+      <div class="amount-chip hidden" id="signAmount"></div>
+    </header>
+    <div class="sig-card" id="sigCard">
+      <div class="sig-box" id="sigBox">
+        <canvas id="sigCanvas" aria-label="Поле для подписи"></canvas>
+        <div class="sig-x" aria-hidden="true">×</div>
+        <div class="sig-line" aria-hidden="true"></div>
+        <div class="sig-ph" id="sigPh">Распишитесь здесь пальцем</div>
+      </div>
+      <div class="sig-busy hidden" id="sigBusy"><div class="spin"></div><span id="sigBusyText">Проверяем…</span></div>
+    </div>
+    <p class="hint small" id="signHint" role="status"></p>
+    <div class="steps" id="signSteps" aria-hidden="true"></div>
+    <div class="sig-actions">
+      <button class="btn" id="sigClear" type="button">Очистить</button>
+      <button class="btn primary" id="sigNext" type="button" disabled>Далее</button>
+    </div>
+    <div class="foot"><button class="btn hidden" id="signBack" type="button">Другой способ</button><button class="btn ghost" id="signCancel" type="button">Отмена</button></div>
+  </section>
+
+  <!-- результат -->
+  <section class="screen" id="s-result">
+    <div class="glow" id="glow"></div>
+    <div class="center res" id="res">
+      <div class="check" id="resIcon">
+        <i class="ripple r1"></i><i class="ripple r2"></i>
+        <i class="spark" style="--a:0deg"></i><i class="spark" style="--a:36deg"></i><i class="spark" style="--a:72deg"></i><i class="spark" style="--a:108deg"></i><i class="spark" style="--a:144deg"></i>
+        <i class="spark" style="--a:180deg"></i><i class="spark" style="--a:216deg"></i><i class="spark" style="--a:252deg"></i><i class="spark" style="--a:288deg"></i><i class="spark" style="--a:324deg"></i>
+        <div class="disc"></div>
+        <svg viewBox="0 0 168 168" aria-hidden="true"><path class="tick" d="M54 86 L76 108 L116 64"/><path class="cross c1" d="M62 62 L106 106"/><path class="cross c2" d="M106 62 L62 106"/></svg>
+      </div>
+      <h1 class="res-title" id="resTitle">Оплата принята</h1>
+      <div class="res-amount num" id="resAmount"></div>
+      <p class="muted res-sub" id="resSub"></p>
+      <div class="res-rcpt hidden" id="resRcpt"><div class="rcpt-list" id="resList"></div><div class="res-meta" id="resMeta"></div></div>
+    </div>
+  </section>
+
+  <script src="/vendor/face-api.js" defer></script>
+  <script src="/js/mascot.js" defer></script>
+  <script src="/js/kiosk.js" defer></script>
+</body>
+</html>

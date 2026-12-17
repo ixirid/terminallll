@@ -1,0 +1,17 @@
+name: LumenKiosk
+options:
+  bundleIdPrefix: com.example
+  deploymentTarget:
+    iOS: "14.0"
+targets:
+  LumenKiosk:
+    type: application
+    platform: iOS
+    sources: [Sources]
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: com.example.lumenkiosk   # замените на свой
+      DEVELOPMENT_TEAM: ""                                # ваш Team ID
+      CODE_SIGN_STYLE: Automatic
+      TARGETED_DEVICE_FAMILY: "1,2"
+      GENERATE_INFOPLIST_FILE: NO
+      INFOPLIST_FILE: Sources/Info.plist

@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Люми — демо персонажа</title>
+<link rel="stylesheet" href="css/mascot.css">
+<style>
+  :root { --bg:#f5f6fb; --ink:#1d2140; --mute:#6b7194; --indigo:#4a5cff; --violet:#7b6bff; --ok:#12b76a; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  .wrap { max-width:1180px; margin:0 auto; padding:24px 16px 48px; }
+  h1 { font-size:26px; margin:0 0 4px; }
+  p.sub { margin:0 0 20px; color:var(--mute); }
+  .hero { display:grid; grid-template-columns: minmax(260px, 420px) 1fr; gap:24px; align-items:center;
+    background:linear-gradient(160deg,#fff,#eef0ff); border-radius:28px; padding:24px;
+    box-shadow:0 20px 50px -24px rgba(74,92,255,.35); margin-bottom:24px; }
+  #hero { height:420px; }
+  .ctl { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
+  .ctl h3 { width:100%; margin:6px 0 0; font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--mute); }
+  button { font:inherit; border:0; border-radius:999px; padding:9px 16px; background:#fff; color:var(--ink);
+    box-shadow:0 1px 0 rgba(30,40,120,.08), 0 4px 14px -6px rgba(30,40,120,.25); cursor:pointer; }
+  button:hover { background:#f0f2ff; }
+  button.on { background:linear-gradient(135deg,var(--indigo),var(--violet)); color:#fff; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(200px,1fr)); gap:16px; }
+  .card { background:#fff; border-radius:22px; padding:14px 10px 12px; text-align:center;
+    box-shadow:0 10px 30px -18px rgba(40,50,140,.35); cursor:pointer; }
+  .card .m { height:230px; }
+  .card b { display:block; margin-top:6px; font-size:14px; }
+  .row { display:flex; align-items:flex-end; gap:24px; margin-top:24px; background:#fff; border-radius:22px; padding:16px 24px; }
+  .row .s { width:120px; height:120px; }
+  .row .t { width:80px; height:80px; }
+  @media (max-width:720px){ .hero{grid-template-columns:1fr} #hero{height:340px} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Люми</h1>
+  <p class="sub">Робот-хранитель света. Клик по карточке — смена настроения в большом окне.</p>
+
+  <div class="hero">
+    <div id="hero"></div>
+    <div>
+      <div class="ctl" id="moods"><h3>Настроение</h3></div>
+      <div class="ctl" id="dirs"><h3>Взгляд / поворот головы</h3></div>
+      <div class="ctl" id="acts"><h3>Действия</h3></div>
+    </div>
+  </div>
+
+  <div class="grid" id="grid"></div>
+
+  <div class="row">
+    <div class="s" id="s1"></div>
+    <div class="t" id="s2"></div>
+    <span style="color:var(--mute)">компактные размеры 120 и 80 px</span>
+  </div>
+</div>
+<script src="js/mascot.js"></script>
+<script>
+(function () {
+  var names = Lumi.moods;
+  var lumis = window.__lumis = {};
+  var hero = window.__hero = Lumi.mount(document.getElementById('hero'), { mood: 'idle' });
+  var grid = document.getElementById('grid');
+  var mbtn = {};
+  function setHero(n) {
+    hero.setMood(n);
+    for (var k in mbtn) mbtn[k].classList.toggle('on', k === n);
+  }
+  names.forEach(function (n) {
+    var card = document.createElement('div'); card.className = 'card';
+    card.innerHTML = '<div class="m"></div><b>' + n + '</b>';
+    grid.appendChild(card);
+    lumis[n] = Lumi.mount(card.querySelector('.m'), { mood: n });
+    card.onclick = function () { setHero(n); };
+    var b = document.createElement('button'); b.textContent = n; b.onclick = function () { setHero(n); };
+    mbtn[n] = b; document.getElementById('moods').appendChild(b);
+  });
+  mbtn.idle.classList.add('on');
+  function add(id, label, fn) {
+    var b = document.createElement('button'); b.textContent = label; b.onclick = fn;
+    document.getElementById(id).appendChild(b);
+  }
+  add('dirs', '← влево', function () { hero.lookDir('left'); });
+  add('dirs', 'прямо', function () { hero.lookDir('center'); });
+  add('dirs', 'вправо →', function () { hero.lookDir('right'); });
+  var follow = false;
+  add('dirs', 'следить за мышью', function () { follow = !follow; this.classList.toggle('on', follow); if (!follow) hero.lookDir('center'); });
+  document.addEventListener('mousemove', function (e) {
+    if (!follow) return;
+    var r = document.getElementById('hero').getBoundingClientRect();
+    hero.lookAt((e.clientX - r.left - r.width / 2) / (innerWidth / 2), (e.clientY - r.top - r.height / 2) / (innerHeight / 2));
+  });
+  add('acts', 'celebrate', function () { hero.celebrate(); });
+  add('acts', 'blink', function () { hero.blink(); });
+  add('acts', 'sleep', function () { hero.sleep(); });
+  add('acts', 'wake', function () { hero.wake(); });
+  Lumi.mount(document.getElementById('s1'), { mood: 'hello' });
+  Lumi.mount(document.getElementById('s2'), { mood: 'idle' });
+})();
+</script>
+</body>
+</html>
